@@ -1247,6 +1247,34 @@
           </button>
         </div>
       </div>
+
+      <!-- Shared Cloud Sync Configuration -->
+      <div class="pt-3 border-t border-emerald-100 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-950">☁️ Shared Cloud Sync (Across Browsers &amp; Devices)</span>
+          <span id="cloud-sync-mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            Local Only
+          </span>
+        </div>
+        <p class="text-[11px] text-emerald-800/85">
+          Connected to your <strong>viva-las-lockett</strong> Firebase project so roster additions, RSVPs, food items, and schedule updates sync across browsers and devices automatically.
+        </p>
+        <textarea id="cloud-config-input" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-white text-[11px] font-mono focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="clearCloudSyncConfig()" class="px-3 py-1.5 rounded-xl border border-emerald-200 text-emerald-900 hover:bg-emerald-50 text-xs font-semibold">
+            Reset to Default Config
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="pushStateToCloudNow()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold">
+              Sync Now
+            </button>
+            <button type="button" onclick="saveAndConnectCloudSync()" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold">
+              Save &amp; Connect Cloud
+            </button>
+          </div>
+        </div>
+        <div id="cloud-sync-status-msg" class="text-[11px] text-emerald-800/90"></div>
+      </div>
     </div>
   </div>
 
@@ -1341,6 +1369,20 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-emerald-600/40"></div>
 
   <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD6WavyRiXgwJfCX1MTpBunHAkTJp2f5I4",
+      authDomain: "viva-las-lockett.firebaseapp.com",
+      projectId: "viva-las-lockett",
+      storageBucket: "viva-las-lockett.firebasestorage.app",
+      messagingSenderId: "1012177343974",
+      appId: "1:1012177343974:web:346f65dd875ed36fcc3227",
+      measurementId: "G-N1DGRQGGCL"
+    };
+
     const ROOM_CATALOG = {
       'gv-2br': { label: 'Grandview — 2-Bedroom Lockoff Suite', rate: 245, fee: 15 },
       'gv-1br': { label: 'Grandview — 1-Bedroom Full Suite', rate: 150, fee: 15 },
@@ -1477,6 +1519,216 @@
 
     const ROSTER_DB_STORAGE_KEY = 'lv_reunion_saved_roster_db_v1';
     const PERSISTENT_USER_STATE_KEY = 'lv_reunion_user_state_v1';
+    const CLOUD_CONFIG_STORAGE_KEY = 'lv_reunion_cloud_firebase_config_v1';
+
+    let cloudDb = null;
+    let cloudUser = null;
+    let cloudUnsubscribe = null;
+    let suppressNextCloudWrite = false;
+    let cloudWriteDebounceTimer = null;
+
+    function parseCloudFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          const envCfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (envCfg && envCfg.projectId) return { config: envCfg, source: 'environment' };
+        } catch (e) {
+          // Ignore malformed environment config
+        }
+      }
+
+      const raw = (localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY) || '').trim();
+      if (!raw) {
+        return { config: DEFAULT_FIREBASE_CONFIG, source: 'default' };
+      }
+
+      try {
+        // Support both strict JSON and loose JS object literals or full snippets pasted from Firebase Console
+        const blockMatch = raw.match(/firebaseConfig\s*=\s*(\{[\s\S]*?\})/i);
+        const targetText = blockMatch ? blockMatch[1] : raw;
+        const normalized = targetText
+          .replace(/^\s*(const|let|var)\s+firebaseConfig\s*=\s*/i, '')
+          .replace(/;\s*$/, '')
+          .replace(/([{,]\s*)([A-Za-z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"');
+        const parsed = JSON.parse(normalized);
+        if (parsed && parsed.projectId && parsed.apiKey) {
+          return { config: parsed, source: 'custom' };
+        }
+      } catch (e) {
+        return { error: 'Could not read Firebase config. Please paste a valid config with apiKey and projectId.' };
+      }
+      return { error: 'Firebase config is missing apiKey or projectId.' };
+    }
+
+    function setCloudStatusText(msg, isError = false) {
+      const statusEl = document.getElementById('cloud-sync-status-msg');
+      const badgeEl = document.getElementById('cloud-sync-mode-badge');
+      if (statusEl) {
+        statusEl.textContent = msg;
+        statusEl.className = `text-[11px] ${isError ? 'text-rose-700 font-semibold' : 'text-emerald-800/90'}`;
+      }
+      if (badgeEl) {
+        if (cloudDb && cloudUser) {
+          badgeEl.textContent = 'Live Cloud Sync';
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+        } else {
+          badgeEl.textContent = 'Local Only';
+          badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+        }
+      }
+    }
+
+    function getSharedRoomDocRef() {
+      if (!cloudDb || !cloudUser) return null;
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'viva-las-lockett-planner';
+      const safeRoomId = encodeURIComponent((currentRoomCode || PERMANENT_DEFAULT_ROOM_CODE).trim() || 'default-room');
+      return doc(cloudDb, 'artifacts', appId, 'public', 'data', 'reunion_rooms', safeRoomId);
+    }
+
+    function applyCloudRoomPayload(payload) {
+      if (!payload || !payload.state || typeof payload.state !== 'object') return;
+      suppressNextCloudWrite = true;
+      try {
+        const previousTab = appState.activeTab;
+        mergeSavedStateOntoBase(payload.state);
+        appState.activeTab = previousTab || appState.activeTab || 'people';
+        normalizePeopleRecords();
+        const taxInput = document.getElementById('tax-rate-input');
+        if (taxInput) taxInput.value = appState.foodTaxRate;
+        syncFoodCushionInputsFromState();
+        syncLodgingInputsFromState();
+        recalculateAll();
+        renderAll();
+        try {
+          const serialized = JSON.stringify(appState);
+          localStorage.setItem(`lv_reunion_state_${currentRoomCode}`, serialized);
+          localStorage.setItem(PERSISTENT_USER_STATE_KEY, serialized);
+        } catch (e) {
+          // Ignore local cache write issues
+        }
+        persistRosterDatabase();
+        updateSyncBadge(`Room ${formatRoomLabel(currentRoomCode)} • Live Cloud Sync`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
+      } finally {
+        suppressNextCloudWrite = false;
+      }
+    }
+
+    async function pushStateToCloudNow() {
+      const docRef = getSharedRoomDocRef();
+      if (!docRef) {
+        setCloudStatusText('Cloud sync is not connected yet. Check your Firebase config or Anonymous Auth setting.');
+        return;
+      }
+      try {
+        await setDoc(
+          docRef,
+          {
+            roomCode: currentRoomCode,
+            updatedAt: new Date().toISOString(),
+            updatedBy: cloudUser.uid,
+            state: JSON.parse(JSON.stringify(appState))
+          },
+          { merge: true }
+        );
+        setCloudStatusText(`Synced ${appState.people.length} roster members & updates to room "${formatRoomLabel(currentRoomCode)}".`);
+      } catch (err) {
+        setCloudStatusText(`Cloud save failed: ${err.message || 'Check Firestore rules & Anonymous sign-in.'}`, true);
+      }
+    }
+
+    function scheduleCloudStateSync() {
+      if (suppressNextCloudWrite || !cloudDb || !cloudUser) return;
+      if (cloudWriteDebounceTimer) clearTimeout(cloudWriteDebounceTimer);
+      cloudWriteDebounceTimer = setTimeout(() => {
+        pushStateToCloudNow();
+      }, 450);
+    }
+
+    async function connectCloudSyncForRoom() {
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      cloudDb = null;
+      cloudUser = null;
+
+      const parsedCfg = parseCloudFirebaseConfig();
+      if (!parsedCfg || parsedCfg.error) {
+        setCloudStatusText(parsedCfg?.error || 'Using local browser storage.', Boolean(parsedCfg?.error));
+        syncRoomUrlInAddressBar(currentRoomCode);
+        return;
+      }
+
+      try {
+        const appName = `reunion-cloud-${parsedCfg.config.projectId}`;
+        const existingApp = getApps().find((a) => a.name === appName);
+        const fbApp = existingApp || initializeApp(parsedCfg.config, appName);
+        const auth = getAuth(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          cloudUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          cloudUser = cred.user;
+        }
+
+        cloudDb = getFirestore(fbApp);
+        const docRef = getSharedRoomDocRef();
+        if (!docRef) return;
+
+        const existingSnap = await getDoc(docRef);
+        if (existingSnap.exists()) {
+          applyCloudRoomPayload(existingSnap.data());
+        } else {
+          await pushStateToCloudNow();
+        }
+
+        cloudUnsubscribe = onSnapshot(
+          docRef,
+          (snap) => {
+            if (!snap.exists()) return;
+            const data = snap.data();
+            if (data && data.updatedBy && data.updatedBy === cloudUser.uid && suppressNextCloudWrite) return;
+            applyCloudRoomPayload(data);
+          },
+          (err) => {
+            setCloudStatusText(`Live listener error: ${err.message || 'Check Firestore permissions.'}`, true);
+          }
+        );
+
+        updateSyncBadge(`Room ${formatRoomLabel(currentRoomCode)} • Live Cloud Sync`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
+        setCloudStatusText(`Connected to ${parsedCfg.config.projectId} (room "${formatRoomLabel(currentRoomCode)}") — syncing live across browsers.`);
+      } catch (err) {
+        cloudDb = null;
+        cloudUser = null;
+        setCloudStatusText(`Could not connect cloud sync: ${err.message || 'Ensure Anonymous sign-in is enabled in Firebase Authentication.'}`, true);
+        syncRoomUrlInAddressBar(currentRoomCode);
+      }
+    }
+
+    async function saveAndConnectCloudSync() {
+      const inputEl = document.getElementById('cloud-config-input');
+      const raw = (inputEl?.value || '').trim();
+      if (!raw) {
+        clearCloudSyncConfig();
+        return;
+      }
+      localStorage.setItem(CLOUD_CONFIG_STORAGE_KEY, raw);
+      await connectCloudSyncForRoom();
+      if (cloudDb && cloudUser) {
+        showToast(`Cloud sync connected for room ${formatRoomLabel(currentRoomCode)}.`);
+      }
+    }
+
+    function clearCloudSyncConfig() {
+      localStorage.removeItem(CLOUD_CONFIG_STORAGE_KEY);
+      const inputEl = document.getElementById('cloud-config-input');
+      if (inputEl) inputEl.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      connectCloudSyncForRoom();
+      showToast('Restored default viva-las-lockett Firebase config.');
+    }
 
     function populateBirthYearDropdown() {
       const yearSel = document.getElementById('person-bday-year');
@@ -1769,7 +2021,11 @@
       }
       const headerCode = document.getElementById('header-room-code');
       if (headerCode) headerCode.textContent = formatRoomLabel(code);
-      updateSyncBadge(`Room ${formatRoomLabel(code)} • Saved Locally`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
+      if (cloudDb && cloudUser) {
+        updateSyncBadge(`Room ${formatRoomLabel(code)} • Live Cloud Sync`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
+      } else {
+        updateSyncBadge(`Room ${formatRoomLabel(code)} • Saved Locally`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
+      }
     }
 
     function persistRosterDatabase() {
@@ -1876,6 +2132,7 @@
         // Ignore quota errors
       }
       persistRosterDatabase();
+      scheduleCloudStateSync();
     }
 
     function switchTab(tabName) {
@@ -4415,9 +4672,18 @@
       const codeInput = document.getElementById('room-code-input');
       const linkInput = document.getElementById('share-link-input');
       const modalRoomLabel = document.getElementById('modal-current-room-label');
+      const cloudInput = document.getElementById('cloud-config-input');
       if (codeInput) codeInput.value = currentRoomCode;
       if (linkInput) linkInput.value = buildShareUrl(currentRoomCode);
       if (modalRoomLabel) modalRoomLabel.textContent = formatRoomLabel(currentRoomCode);
+      if (cloudInput) {
+        cloudInput.value = localStorage.getItem(CLOUD_CONFIG_STORAGE_KEY) || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      }
+      setCloudStatusText(
+        cloudDb && cloudUser
+          ? `Connected to room "${formatRoomLabel(currentRoomCode)}" — syncing live across browsers.`
+          : 'Using default viva-las-lockett Firebase config — ensure Anonymous Auth & Firestore rules are enabled.'
+      );
       document.getElementById('share-modal').classList.remove('hidden');
     }
 
@@ -4425,7 +4691,7 @@
       document.getElementById('share-modal').classList.add('hidden');
     }
 
-    function switchRoomCode() {
+    async function switchRoomCode() {
       const raw = (document.getElementById('room-code-input').value || '').trim();
       currentRoomCode = raw || PERMANENT_DEFAULT_ROOM_CODE;
       syncRoomUrlInAddressBar(currentRoomCode);
@@ -4441,6 +4707,7 @@
       recalculateAll();
       renderAll();
       saveState();
+      await connectCloudSyncForRoom();
       showToast(`Room set to ${formatRoomLabel(currentRoomCode)} (link updated).`);
     }
 
@@ -4628,6 +4895,9 @@
       closeShareModal,
       switchRoomCode,
       copyShareLink,
+      saveAndConnectCloudSync,
+      clearCloudSyncConfig,
+      pushStateToCloudNow,
       openBackupModal,
       closeBackupModal,
       manualCreateBackup,
@@ -4651,6 +4921,7 @@
     renderAll();
     saveState();
     switchTab(appState.activeTab || 'people');
+    connectCloudSyncForRoom();
   </script>
 </body>
 </html>
