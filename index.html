@@ -27,7 +27,7 @@
               Las Vegas, Nevada
             </span>
             <span id="sync-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/25 text-emerald-100 border border-emerald-300/35">
-              Local Mode
+              Room (will update) • Ready
             </span>
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
@@ -42,7 +42,7 @@
         <div class="flex flex-wrap items-center gap-2 no-print">
           <button onclick="openShareModal()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold shadow transition flex items-center gap-1.5">
             <span>🔗 Share / Room:</span>
-            <span id="header-room-code" class="font-mono underline">LOCKETT2027</span>
+            <span id="header-room-code" class="font-mono underline">(will update)</span>
           </button>
         </div>
       </div>
@@ -98,46 +98,56 @@
       <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5">
         <h2 class="text-lg font-bold text-emerald-950 mb-1">Add Family Member &amp; Link Family Tree</h2>
         <p class="text-xs text-emerald-800/80 mb-4">
-          Link <strong>Spouses/Partners</strong>, <strong>Adult Children</strong> (e.g., 70+ Parent → 50+ Adult Child → Grandkids), or <strong>Kids/Teens</strong>. You can also click <strong>+ Spouse</strong> or <strong>+ Child/Family</strong> directly on any person's row below.
+          Link <strong>Spouses/Partners</strong>, <strong>Adult Children</strong> (e.g., 70+ Parent → 50+ Adult Child → Grandkids), or <strong>Kids/Teens</strong>. Birthday (<strong>MM-DD</strong> or <strong>MM-DD-YYYY</strong>), phone number, and email are completely optional.
         </p>
         <form onsubmit="handleAddPerson(event)" class="space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input id="person-first-name" type="text" required placeholder="First Name *" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-            <input id="person-last-name" type="text" required placeholder="Last Name *" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
-            <select id="person-suffix" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white">
-              <option value="">Suffix: None</option>
-              <option value="Jr.">Jr.</option>
-              <option value="I">I</option>
-              <option value="II">II</option>
-              <option value="III">III</option>
-            </select>
-            <div class="grid grid-cols-3 gap-2">
-              <select id="person-bday-month" aria-label="Birth Month" class="px-2 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white">
-                <option value="">Month (opt)</option>
-                <option value="01">Jan</option>
-                <option value="02">Feb</option>
-                <option value="03">Mar</option>
-                <option value="04">Apr</option>
-                <option value="05">May</option>
-                <option value="06">Jun</option>
-                <option value="07">Jul</option>
-                <option value="08">Aug</option>
-                <option value="09">Sep</option>
-                <option value="10">Oct</option>
-                <option value="11">Nov</option>
-                <option value="12">Dec</option>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+            <div class="lg:col-span-3">
+              <input id="person-first-name" type="text" required placeholder="First Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+            </div>
+            <div class="lg:col-span-3">
+              <input id="person-last-name" type="text" required placeholder="Last Name *" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm focus:ring-2 focus:ring-emerald-600 outline-none" />
+            </div>
+            <div class="lg:col-span-2">
+              <select id="person-suffix" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white">
+                <option value="">Suffix: None</option>
+                <option value="Jr.">Jr.</option>
+                <option value="I">I</option>
+                <option value="II">II</option>
+                <option value="III">III</option>
               </select>
-              <select id="person-bday-day" aria-label="Birth Day" class="px-2 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white">
-                <option value="">Day (opt)</option>
-                <option value="01">1</option>
-                <option value="02">2</option>
-                <option value="03">3</option>
-                <option value="04">4</option>
-                <option value="05">5</option>
-                <option value="06">6</option>
-                <option value="07">7</option>
-                <option value="08">8</option>
-                <option value="09">9</option>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap sm:flex-nowrap gap-1.5">
+              <select id="person-bday-format" onchange="toggleBirthdayFormat()" aria-label="Birthday Format" class="px-2.5 py-2.5 rounded-xl border border-emerald-200 text-xs font-semibold text-emerald-950 bg-emerald-50/70 shrink-0">
+                <option value="MM-DD">Bday: MM-DD</option>
+                <option value="MM-DD-YYYY">Bday: MM-DD-YYYY</option>
+              </select>
+              <select id="person-bday-month" aria-label="Birth Month (optional)" class="flex-1 min-w-[78px] px-2 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white">
+                <option value="">MM (opt)</option>
+                <option value="01">01 - Jan</option>
+                <option value="02">02 - Feb</option>
+                <option value="03">03 - Mar</option>
+                <option value="04">04 - Apr</option>
+                <option value="05">05 - May</option>
+                <option value="06">06 - Jun</option>
+                <option value="07">07 - Jul</option>
+                <option value="08">08 - Aug</option>
+                <option value="09">09 - Sep</option>
+                <option value="10">10 - Oct</option>
+                <option value="11">11 - Nov</option>
+                <option value="12">12 - Dec</option>
+              </select>
+              <select id="person-bday-day" aria-label="Birth Day (optional)" class="w-20 px-2 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white">
+                <option value="">DD</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
                 <option value="10">10</option>
                 <option value="11">11</option>
                 <option value="12">12</option>
@@ -161,11 +171,13 @@
                 <option value="30">30</option>
                 <option value="31">31</option>
               </select>
-              <input id="person-bday-year" type="number" min="1900" max="2030" placeholder="Year (opt)" aria-label="Birth Year (optional)" class="px-2 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white" />
+              <select id="person-bday-year" aria-label="Birth Year (optional)" class="hidden w-24 px-2 py-2.5 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white">
+                <option value="">YYYY</option>
+              </select>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <select id="person-age" onchange="toggleFamilyLinkSelects()" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white">
               <option value="adult">Adult (18+)</option>
               <option value="teen">Teen (13–17)</option>
@@ -182,11 +194,26 @@
               <option value="Maybe">Maybe / Pending</option>
               <option value="Declined">Declined</option>
             </select>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:col-span-5 gap-3 adult-contact-field">
-              <input id="person-phone" type="tel" placeholder="Phone Number (optional)" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none" />
-              <input id="person-email" type="email" placeholder="Email Address (optional)" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 sm:col-span-2 lg:col-span-4 gap-3 adult-contact-field">
+              <div class="flex items-center rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-emerald-600">
+                <span class="text-xs font-semibold text-emerald-700 mr-2 select-none">📞</span>
+                <input id="person-phone" type="tel" inputmode="numeric" maxlength="14" oninput="formatPhoneInputLive(this)" placeholder="(555) 555-5555 (optional)" class="w-full text-sm bg-transparent outline-none" />
+              </div>
+              <div class="flex items-center rounded-xl border border-emerald-200 bg-white overflow-hidden focus-within:ring-2 focus-within:ring-emerald-600">
+                <input id="person-email-user" type="text" placeholder="Email username" oninput="syncEmailDomainInput(this, 'person-email-domain')" class="w-1/2 min-w-0 px-3 py-2.5 text-sm bg-transparent outline-none" />
+                <span class="px-2 py-2.5 bg-emerald-50 border-x border-emerald-200 text-xs font-extrabold text-emerald-800 select-none">@</span>
+                <input id="person-email-domain" type="text" list="email-domain-suggestions" placeholder="gmail.com (opt)" class="w-1/2 min-w-0 px-3 py-2.5 text-sm bg-transparent outline-none" />
+              </div>
             </div>
-            <button type="submit" class="lg:col-span-5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">
+            <datalist id="email-domain-suggestions">
+              <option value="gmail.com"></option>
+              <option value="yahoo.com"></option>
+              <option value="icloud.com"></option>
+              <option value="outlook.com"></option>
+              <option value="hotmail.com"></option>
+              <option value="aol.com"></option>
+            </datalist>
+            <button type="submit" class="sm:col-span-2 lg:col-span-4 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition">
               + Add to Roster
             </button>
           </div>
@@ -234,7 +261,7 @@
           </div>
         </div>
 
-        <!-- Quick Costco Item & Price Lookup (Collapsible, Placed Above Add Custom Item) -->
+        <!-- Quick Costco Item & Price Lookup -->
         <div class="bg-white rounded-2xl border border-emerald-200 mb-4 overflow-hidden">
           <button type="button" onclick="toggleCostcoLookupSection()" class="w-full px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-left bg-emerald-50/50 hover:bg-emerald-50 transition">
             <div>
@@ -256,7 +283,7 @@
             </div>
 
             <div class="relative">
-              <input id="costco-lookup-search" type="text" oninput="renderCostcoLookup()" placeholder="Search Costco items (e.g., ribs, croissants, sliders, soda, wings, ice, cake, seltzer)..." class="w-full pl-3.5 pr-20 py-2 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none" />
+              <input id="costco-lookup-search" type="text" oninput="renderCostcoLookup()" placeholder="Search Costco items (e.g., tequila, whiskey, bourbon, vodka, ribs, croissants, soda)..." class="w-full pl-3.5 pr-20 py-2 rounded-xl border border-emerald-200 text-xs sm:text-sm bg-white focus:ring-2 focus:ring-emerald-600 outline-none" />
               <button type="button" onclick="clearCostcoLookupSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 hover:bg-emerald-50">
                 Clear
               </button>
@@ -266,7 +293,7 @@
           </div>
         </div>
 
-        <!-- Custom Add Item Form (Collapsible, Placed Below Quick Costco Lookup) -->
+        <!-- Custom Add Item Form -->
         <div class="bg-white rounded-2xl border border-emerald-200 mb-5 overflow-hidden">
           <button type="button" onclick="toggleAddFoodItemSection()" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left bg-emerald-50/40 hover:bg-emerald-50 transition">
             <div>
@@ -508,6 +535,44 @@
                   Includes $15 reunion shirt + per-person (13+) mixer food share
                 </div>
               </div>
+
+              <!-- Payment QR Box (To Be Updated) -->
+              <div class="bg-white text-emerald-950 rounded-xl p-3.5 border border-emerald-200 flex items-center gap-3.5">
+                <div class="w-20 h-20 rounded-lg border-2 border-dashed border-emerald-300 bg-emerald-50/60 p-1.5 shrink-0 flex items-center justify-center">
+                  <svg viewBox="0 0 64 64" class="w-full h-full text-emerald-900" aria-label="Sample Payment QR Code">
+                    <rect x="4" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="4" />
+                    <rect x="9" y="9" width="8" height="8" fill="currentColor" />
+                    <rect x="42" y="4" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="4" />
+                    <rect x="47" y="9" width="8" height="8" fill="currentColor" />
+                    <rect x="4" y="42" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="4" />
+                    <rect x="9" y="47" width="8" height="8" fill="currentColor" />
+                    <rect x="28" y="6" width="5" height="5" fill="currentColor" />
+                    <rect x="28" y="15" width="5" height="8" fill="currentColor" />
+                    <rect x="6" y="28" width="8" height="5" fill="currentColor" />
+                    <rect x="18" y="28" width="9" height="5" fill="currentColor" />
+                    <rect x="31" y="28" width="6" height="6" fill="currentColor" />
+                    <rect x="42" y="28" width="8" height="5" fill="currentColor" />
+                    <rect x="54" y="28" width="6" height="8" fill="currentColor" />
+                    <rect x="28" y="38" width="5" height="9" fill="currentColor" />
+                    <rect x="38" y="40" width="6" height="6" fill="currentColor" />
+                    <rect x="48" y="42" width="12" height="5" fill="currentColor" />
+                    <rect x="28" y="52" width="9" height="8" fill="currentColor" />
+                    <rect x="42" y="52" width="6" height="8" fill="currentColor" />
+                    <rect x="53" y="51" width="7" height="9" fill="currentColor" />
+                  </svg>
+                </div>
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold text-emerald-950">Payment QR</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                      to be updated
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-emerald-800/90 leading-snug">
+                    Sample payment code placeholder — <strong class="text-emerald-950">to be updated</strong> with final reunion payment link/QR.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -582,7 +647,7 @@
     <section id="tab-panel-activities" class="hidden space-y-6">
       <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5">
         <h2 class="text-lg font-bold text-emerald-950 mb-1">Reunion Activities &amp; Schedule (July 8–12, 2027)</h2>
-        <p class="text-xs text-emerald-800/80 mb-4">Drag activities using <span class="font-mono">⋮⋮</span> to reorder or move across days. Click <strong>RSVP / Headcount</strong> on any event to check off attendees from your roster.</p>
+        <p class="text-xs text-emerald-800/80 mb-4">New activities append directly to your schedule without resetting anything. Drag with <span class="font-mono">⋮⋮</span> to reorder or click <strong>Going</strong> on any event to check off attendees.</p>
         <form onsubmit="handleAddActivity(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <select id="activity-day" class="px-3.5 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white">
             <option value="2027-07-08">Thu, July 8 (Arrival)</option>
@@ -670,9 +735,6 @@
                   <div class="flex justify-between"><span>Early Bird Special (Mon–Fri 7 AM – 9 AM):</span><span class="font-bold text-emerald-700">$1.00 / game</span></div>
                   <div class="flex justify-between"><span>Bowling Shoe Rental (Kids size 8 – Men's 17):</span><span class="font-semibold">$5.00 / pair</span></div>
                 </div>
-                <div class="text-[11px] text-slate-500">
-                  💡 <strong>Group Tip:</strong> Open bowling is first-come, first-served; check in at the front desk early on Saturday afternoon if grabbing multiple adjacent lanes.
-                </div>
               </div>
             </div>
 
@@ -693,18 +755,14 @@
                   <a href="https://www.area15.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">area15.com ↗</a>
                 </div>
                 <p class="text-slate-600">
-                  Interactive entertainment complex with psychedelic art installations, VR rides, indoor golf, arcade bars, and family-friendly food spots.
+                  Interactive entertainment complex with art installations, VR rides, indoor golf, arcade bars, and family-friendly food spots.
                 </p>
                 <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
                   <div class="font-bold text-slate-900">Basic Admission &amp; Pass Pricing:</div>
                   <div class="flex justify-between"><span>General Building Entry (Walk-In):</span><span class="font-bold text-emerald-700">Free</span></div>
-                  <div class="flex justify-between"><span>Access Level 1 Pass (17 rides &amp; experiences):</span><span class="font-semibold">Starts at ~$31 / person</span></div>
-                  <div class="flex justify-between"><span>Access Level 2 Pass (19 experiences + 1 elevated):</span><span class="font-semibold">Starts at ~$67 / person</span></div>
-                  <div class="flex justify-between"><span>Level 3A Pass (Includes Meow Wolf's Omega Mart):</span><span class="font-semibold">Starts at ~$121 / person</span></div>
-                  <div class="flex justify-between"><span>Individual Experiences (e.g., Interstellar Arc VR):</span><span class="font-semibold">~$49+ a la carte</span></div>
-                </div>
-                <div class="text-[11px] text-slate-500">
-                  💡 <strong>Group Tip:</strong> Booking passes 2+ weeks in advance unlocks online bundle discounts; general common areas remain all-ages.
+                  <div class="flex justify-between"><span>Access Level 1 Pass:</span><span class="font-semibold">Starts at ~$31 / person</span></div>
+                  <div class="flex justify-between"><span>Access Level 2 Pass:</span><span class="font-semibold">Starts at ~$67 / person</span></div>
+                  <div class="flex justify-between"><span>Level 3A Pass (Includes Omega Mart):</span><span class="font-semibold">Starts at ~$121 / person</span></div>
                 </div>
               </div>
             </div>
@@ -725,19 +783,12 @@
                   <span>🕒 <strong>Hours:</strong> Open 24 Hours (Happy Hour 4–7 PM)</span>
                   <a href="https://www.thegoldentiki.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">thegoldentiki.com ↗</a>
                 </div>
-                <p class="text-slate-600">
-                  Classic Chinatown tiki bar featuring animatronic parrots, shrunken-head displays, live DJs/bands, Dole Soft Serve, and tropical cocktails.
-                </p>
                 <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
                   <div class="font-bold text-slate-900">Typical Menu &amp; Drink Pricing:</div>
-                  <div class="flex justify-between"><span>Cover Charge:</span><span class="font-bold text-emerald-700">Usually Free (table min. for VIP booths)</span></div>
-                  <div class="flex justify-between"><span>Signature Tiki Cocktails (Mai Tai, Painkiller, Zombie):</span><span class="font-semibold">~$15 – $19 each</span></div>
-                  <div class="flex justify-between"><span>Shared Group Bowls / Fresh Pineapple Doubles:</span><span class="font-semibold">~$35 – $65 (serves 2–6)</span></div>
-                  <div class="flex justify-between"><span>Small Plates (Chinatown Fries, Gyoza, Ribs, Shrimp):</span><span class="font-semibold">~$10 – $18</span></div>
-                  <div class="flex justify-between"><span>Mocktails &amp; Non-Alcoholic Dole Whip Floats:</span><span class="font-semibold">~$8 – $12</span></div>
-                </div>
-                <div class="text-[11px] text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200">
-                  ⚠️ <strong>Note:</strong> Strictly 21+ with valid ID. Saturday nights get busy after 9 PM—free table reservations via their website are recommended for groups.
+                  <div class="flex justify-between"><span>Cover Charge:</span><span class="font-bold text-emerald-700">Usually Free</span></div>
+                  <div class="flex justify-between"><span>Signature Tiki Cocktails:</span><span class="font-semibold">~$15 – $19 each</span></div>
+                  <div class="flex justify-between"><span>Shared Group Bowls:</span><span class="font-semibold">~$35 – $65 (serves 2–6)</span></div>
+                  <div class="flex justify-between"><span>Mocktails &amp; Dole Whip Floats:</span><span class="font-semibold">~$8 – $12</span></div>
                 </div>
               </div>
             </div>
@@ -750,7 +801,7 @@
         <button type="button" onclick="toggleActivitySection('unscheduled')" class="w-full px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-left hover:bg-emerald-50/50 transition">
           <div>
             <h3 class="text-base font-extrabold text-emerald-950">Things to Do — Not Scheduled Yet (Anytime Ideas)</h3>
-            <p class="text-xs text-emerald-800/80">Optional outings (Big Apple Coaster, Cigar Lounges, Atomic Golf, K1 Speed, Outlets, Sphere, Hoover Dam) to add anytime.</p>
+            <p class="text-xs text-emerald-800/80">Click <strong>+ Add to Schedule</strong> inside any idea to append it directly to your itinerary.</p>
           </div>
           <span id="section-toggle-unscheduled" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 self-start sm:self-auto shrink-0">
             Show Ideas (9) ▾
@@ -764,7 +815,6 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-emerald-950">The Big Apple Coaster &amp; Arcade</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-900">All Ages</span>
                   </div>
                   <div class="text-xs text-emerald-800/80 mt-0.5">67 mph Strip Roller Coaster &amp; Arcade • New York-New York</div>
@@ -772,23 +822,9 @@
                 <span id="venue-chevron-coaster" class="text-xs font-bold text-emerald-800 px-2.5 py-1 rounded-lg bg-emerald-50">Details ▾</span>
               </button>
               <div id="venue-details-coaster" class="hidden px-4 py-3.5 border-t border-emerald-100 text-xs text-emerald-950 space-y-2.5 bg-emerald-50/30">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-emerald-800">
-                  <span>🕒 <strong>Hours:</strong> Daily 11:00 AM – 12:00 AM (Arcade 10:00 AM)</span>
-                  <a href="https://newyorknewyork.mgmresorts.com/en/entertainment/the-big-apple-coaster-and-arcade.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-emerald-700 hover:underline">newyorknewyork.mgmresorts.com ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  180-foot drop roller coaster looping around the New York-New York skyline plus a full family arcade. Coaster riders must be at least <strong>54" tall</strong>.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Coaster &amp; Arcade Pricing:</div>
-                  <div class="flex justify-between"><span>Single Coaster Ride:</span><span class="font-semibold">$25.00 / person ($10 re-ride)</span></div>
-                  <div class="flex justify-between"><span>Military / First Responders (up to 4 w/ ID):</span><span class="font-semibold">$18.00 / person</span></div>
-                  <div class="flex justify-between"><span>Scream Pass (All-Day Rides + Priority + Plush):</span><span class="font-semibold">$65.00 / person</span></div>
-                  <div class="flex justify-between"><span>Central Park Pack (1 Coaster + 100 Credits + Hot Dog*):</span><span class="font-semibold">$49.00</span></div>
-                  <div class="flex justify-between"><span>Big Apple Family Pack (4 Coasters + 400 Credits + 4 Dogs*):</span><span class="font-semibold">$149.00</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">*Hot dog vouchers require beverage purchase at Nathan's.</span>
+                <div class="flex justify-between"><span>Single Coaster Ride:</span><span class="font-semibold">$25.00 / person</span></div>
+                <div class="flex justify-between"><span>Scream Pass (All-Day Rides):</span><span class="font-semibold">$65.00 / person</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('The Big Apple Coaster & Arcade', 'New York-New York Hotel & Casino', '2027-07-10', '16:00', '2h')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -801,7 +837,6 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Triple Crown Cigar Lounge</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">21+ Adults Only</span>
                   </div>
                   <div class="text-xs text-slate-500 mt-0.5">South Strip / Town Square Cigar &amp; Spirits Lounge • 6539 S. Las Vegas Blvd</div>
@@ -809,22 +844,9 @@
                 <span id="venue-chevron-triplecrown" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-triplecrown" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Daily 2:00 PM – 1:00 AM</span>
-                  <a href="https://triplecrowncigarlounge.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">triplecrowncigarlounge.com ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Walk-in friendly South Strip cigar lounge (~3 miles north of South Point near Town Square) known for whiskey, tequila &amp; rum tasting flights, sports TVs, and live entertainment.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Typical Lounge &amp; Drink Pricing:</div>
-                  <div class="flex justify-between"><span>Cover / Membership Requirement:</span><span class="font-bold text-emerald-700">Free Walk-In (No Cover)</span></div>
-                  <div class="flex justify-between"><span>Walk-In Humidor Cigars:</span><span class="font-semibold">~$14 – $45+ per stick</span></div>
-                  <div class="flex justify-between"><span>Spirits Flights (Whisky, Tequila, Rum, Vodka):</span><span class="font-semibold">~$22 – $45</span></div>
-                  <div class="flex justify-between"><span>Craft Cocktails &amp; Neat Pours:</span><span class="font-semibold">~$14 – $24</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">🚗 Only ~6–8 mins north of South Point / Grandview.</span>
+                <div class="flex justify-between"><span>Walk-In Humidor Cigars:</span><span class="font-semibold">~$14 – $45+ per stick</span></div>
+                <div class="flex justify-between"><span>Spirits Flights:</span><span class="font-semibold">~$22 – $45</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Triple Crown Cigar Lounge (21+)', 'Triple Crown Cigar Lounge • 6539 S. Las Vegas Blvd', '2027-07-09', '21:30', '2h')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -837,30 +859,15 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Montecristo Cigar Bar — Paris Las Vegas</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">21+ Adults Only</span>
                   </div>
-                  <div class="text-xs text-slate-500 mt-0.5">Center Strip Walk-In Humidor, Whiskey &amp; Sports Lounge • Paris Las Vegas (3655 S. Las Vegas Blvd)</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Center Strip Walk-In Humidor &amp; Whiskey Bar • Paris Las Vegas</div>
                 </div>
                 <span id="venue-chevron-montecristo" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-montecristo" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Daily 11:00 AM – 1:00 AM (Fri/Sat until ~2:00 AM)</span>
-                  <a href="https://www.caesars.com/paris-las-vegas/things-to-do/nightlife/montecristo-cigar-bar" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">caesars.com/paris-las-vegas ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Upscale Strip cigar lounge inside Paris Las Vegas featuring a 300+ brand climate-controlled walk-in humidor, high-tech ventilation, huge sports screens, and curated whiskey/bourbon pairings. Resort casual dress code.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Typical Strip Lounge &amp; Table Pricing:</div>
-                  <div class="flex justify-between"><span>Walk-In Bar Seating:</span><span class="font-bold text-emerald-700">Free Entry (first-come, first-served)</span></div>
-                  <div class="flex justify-between"><span>Humidor Cigars (Montecristo, Padrón, Arturo Fuente, etc.):</span><span class="font-semibold">~$20 – $65+ per stick</span></div>
-                  <div class="flex justify-between"><span>Cocktails, Scotch &amp; Bourbon Pours:</span><span class="font-semibold">~$20 – $32+ per drink</span></div>
-                  <div class="flex justify-between"><span>Reserved Lounge Table (includes beverage credit):</span><span class="font-semibold">~$100 (2 guests) • ~$150–$200 (4 guests) • ~$250 (6 guests)</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">💡 Great Center-Strip stop right across from Bellagio Fountains.</span>
+                <div class="flex justify-between"><span>Walk-In Bar Seating:</span><span class="font-bold text-emerald-700">Free Entry</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Montecristo Cigar Bar (21+)', 'Paris Las Vegas • 3655 S. Las Vegas Blvd', '2027-07-10', '21:00', '2h')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -873,30 +880,15 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Atomic Golf Las Vegas</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">All Ages</span>
                   </div>
-                  <div class="text-xs text-slate-500 mt-0.5">4-Story Interactive Golf, Putting District &amp; Bars • Next to The STRAT (1850 S. Main St)</div>
+                  <div class="text-xs text-slate-500 mt-0.5">4-Story Interactive Golf, Putting District &amp; Bars • 1850 S. Main St</div>
                 </div>
                 <span id="venue-chevron-atomicgolf" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-atomicgolf" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Mon–Thu 12 PM–12 AM • Fri 12 PM–2 AM • Sat 10 AM–2 AM • Sun 10 AM–12 AM</span>
-                  <a href="https://atomicgolf.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">atomicgolf.com ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  100+ climate-controlled golf bays across 4 floors, high-tech Putting District, Tap Room, and Cosmic Lounge—great for mixed-age family groups.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Typical Bay &amp; Game Pricing (up to 6–8 players/bay):</div>
-                  <div class="flex justify-between"><span>Walk-In Lounge / Tap Room Entry:</span><span class="font-bold text-emerald-700">Free</span></div>
-                  <div class="flex justify-between"><span>Golf Bay Rental (Off-Peak / Weekday Afternoon):</span><span class="font-semibold">~$45 – $65 / hour per bay</span></div>
-                  <div class="flex justify-between"><span>Golf Bay Rental (Peak Evening / Weekend):</span><span class="font-semibold">~$75 – $110 / hour per bay</span></div>
-                  <div class="flex justify-between"><span>Putting District (Interactive Mini-Golf):</span><span class="font-semibold">~$15 – $25 / person</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">💡 Splitting 1 bay across 6 family members is ~$12–$18/person/hr.</span>
+                <div class="flex justify-between"><span>Golf Bay Rental:</span><span class="font-semibold">~$45 – $110 / hour per bay</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Atomic Golf Group Bays', 'Atomic Golf • 1850 S. Main St (by The STRAT)', '2027-07-10', '16:00', '2h')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -909,30 +901,15 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">K1 Speed Las Vegas — Indoor Go-Karts</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">Kids 48"+ &amp; Adults</span>
                   </div>
-                  <div class="text-xs text-slate-500 mt-0.5">All-Electric 45 mph Indoor Kart Racing &amp; Arcade • 4175 S. Arville St</div>
+                  <div class="text-xs text-slate-500 mt-0.5">All-Electric 45 mph Indoor Kart Racing • 4175 S. Arville St</div>
                 </div>
                 <span id="venue-chevron-k1speed" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-k1speed" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Mon–Thu 12 PM–10 PM • Fri 11 AM–12 AM • Sat 10 AM–12 AM • Sun 10 AM–10 PM</span>
-                  <a href="https://www.k1speed.com/las-vegas-location/pricing.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">k1speed.com ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Air-conditioned indoor electric go-kart track just off the Strip. Junior karts require <strong>48" min height</strong>; Adult karts require <strong>58" min height</strong>.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Arrive &amp; Drive Race Pricing:</div>
-                  <div class="flex justify-between"><span>1 Race (12–14 laps):</span><span class="font-semibold">~$29.95 / person</span></div>
-                  <div class="flex justify-between"><span>2 Races Package:</span><span class="font-semibold">~$52.95 / person</span></div>
-                  <div class="flex justify-between"><span>3 Races ("Speedpass" Best Value):</span><span class="font-semibold">~$67.95 / person</span></div>
-                  <div class="flex justify-between"><span>Annual K1 Racing License + Head Sock (required):</span><span class="font-semibold">~$8.95 / person</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">👟 Closed-toe shoes required for all drivers.</span>
+                <div class="flex justify-between"><span>1 Race (12–14 laps):</span><span class="font-semibold">~$29.95 / person</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('K1 Speed Indoor Go-Kart Racing', 'K1 Speed • 4175 S. Arville St', '2027-07-09', '15:00', '2h')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -945,30 +922,15 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Gold Spike — Downtown Backyard &amp; Nightlife</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">21+ After 6 PM</span>
                   </div>
-                  <div class="text-xs text-slate-500 mt-0.5">Giant Backyard Games, Roller Rink, DJs &amp; Bar • Downtown (217 Las Vegas Blvd N)</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Giant Backyard Games, DJs &amp; Bar • 217 Las Vegas Blvd N</div>
                 </div>
                 <span id="venue-chevron-goldspike" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-goldspike" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Open 24/7 (21+ strictly enforced in evening/late night)</span>
-                  <a href="https://goldspike.com/" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">goldspike.com ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Fremont East adult playground featuring giant Jenga, cornhole, four-square, beer pong, roller skating, live DJs, and indoor/outdoor bars.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Typical Cover &amp; Drink Pricing:</div>
-                  <div class="flex justify-between"><span>Daytime / Early Evening Entry:</span><span class="font-bold text-emerald-700">Free</span></div>
-                  <div class="flex justify-between"><span>Fri/Sat Late-Night Cover (after 10 PM):</span><span class="font-semibold">~$10 – $20 (often free on guest list)</span></div>
-                  <div class="flex justify-between"><span>Cocktails, Beers &amp; Backyard Drinks:</span><span class="font-semibold">~$10 – $16</span></div>
-                  <div class="flex justify-between"><span>VIP Backyard Cabana / Table Minimums:</span><span class="font-semibold">~$250 – $500+ (weekend nights)</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">💡 Easy walk from Fremont Street Experience canopies.</span>
+                <div class="flex justify-between"><span>Daytime / Early Evening Entry:</span><span class="font-bold text-emerald-700">Free</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Gold Spike Backyard & DJs (21+)', 'Gold Spike • 217 Las Vegas Blvd N (Downtown)', '2027-07-10', '22:00', '2h 30m')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -981,7 +943,6 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Las Vegas North Premium Outlets</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">All Ages</span>
                   </div>
                   <div class="text-xs text-slate-500 mt-0.5">175+ Designer &amp; Name-Brand Outlet Stores • 875 S. Grand Central Pkwy</div>
@@ -989,21 +950,8 @@
                 <span id="venue-chevron-northoutlets" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-northoutlets" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Mon–Sat 10:00 AM – 8:00 PM • Sun 10:00 AM – 7:00 PM</span>
-                  <a href="https://www.premiumoutlets.com/outlet/las-vegas-north" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">premiumoutlets.com ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Open-air outlet village with shaded walkways, misting fans, food court, and 175+ stores (Nike, Polo Ralph Lauren, Coach, Tory Burch, Lululemon, Burberry, Adidas).
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Admission, Parking &amp; Savings Info:</div>
-                  <div class="flex justify-between"><span>Center Admission:</span><span class="font-bold text-emerald-700">Free</span></div>
-                  <div class="flex justify-between"><span>Typical Outlet Discounts:</span><span class="font-semibold">25% – 65% off retail</span></div>
-                  <div class="flex justify-between"><span>On-Site Garage / Surface Parking:</span><span class="font-semibold">~$5 – $10 flat rate (free for VIP/select tiers)</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">☀️ Go at 10 AM opening to beat July afternoon heat!</span>
+                <div class="flex justify-between"><span>Center Admission:</span><span class="font-bold text-emerald-700">Free</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Shopping: North Premium Outlets', '875 S. Grand Central Pkwy, Las Vegas', '2027-07-09', '10:30', '2h 30m')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -1016,7 +964,6 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Fashion Show Las Vegas (FSLV)</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">All Ages</span>
                   </div>
                   <div class="text-xs text-slate-500 mt-0.5">250+ Shops, Indoor A/C &amp; Dining • 3200 S. Las Vegas Blvd</div>
@@ -1024,22 +971,8 @@
                 <span id="venue-chevron-fslv" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50 shrink-0">Details ▾</span>
               </button>
               <div id="venue-details-fslv" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Mon–Sat 10 AM – 9 PM • Sun 11 AM – 7 PM</span>
-                  <a href="https://www.fslv.com/en/" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">fslv.com ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Fully air-conditioned Strip mall across from Wynn/Encore with 250+ stores, weekend runway shows, and 30+ dining options.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Admission, Parking &amp; Dining Info:</div>
-                  <div class="flex justify-between"><span>Mall Entry &amp; Weekend Runway Shows:</span><span class="font-bold text-emerald-700">Free</span></div>
-                  <div class="flex justify-between"><span>Self-Parking Garages:</span><span class="font-bold text-emerald-700">Free Self-Parking</span></div>
-                  <div class="flex justify-between"><span>Food Court &amp; Casual Dining:</span><span class="font-semibold">~$12 – $22 / person</span></div>
-                  <div class="flex justify-between"><span>Sit-Down Strip Restaurants:</span><span class="font-semibold">~$25 – $65+ / person</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">❄️ Great indoor A/C break on the Strip.</span>
+                <div class="flex justify-between"><span>Self-Parking Garages:</span><span class="font-bold text-emerald-700">Free Self-Parking</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Fashion Show Las Vegas (Shopping & Lunch)', 'Fashion Show Mall • 3200 S. Las Vegas Blvd', '2027-07-10', '14:00', '2h 30m')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -1052,29 +985,15 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Sphere Las Vegas — Shows &amp; Experiences</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">All Ages / Event-Based</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">All Ages</span>
                   </div>
-                  <div class="text-xs text-slate-500 mt-0.5">16K Wraparound LED Screen, Spatial Audio &amp; Residencies • 255 Sands Ave</div>
+                  <div class="text-xs text-slate-500 mt-0.5">16K Wraparound LED Screen &amp; Spatial Audio • 255 Sands Ave</div>
                 </div>
                 <span id="venue-chevron-sphere" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-sphere" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Hours:</strong> Varies by show/matinee &amp; concert schedule (typically daytime &amp; evening)</span>
-                  <a href="https://www.thesphere.com/shows" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">thesphere.com/shows ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Iconic spherical venue featuring a 160,000 sq ft interior LED display, beamforming spatial audio, and multi-sensory effects for immersive films and live residencies.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Typical Ticket &amp; Pricing Guide:</div>
-                  <div class="flex justify-between"><span>Immersive Sphere Experiences / Matinees:</span><span class="font-semibold">~$80 – $150+ / person</span></div>
-                  <div class="flex justify-between"><span>Headliner Concerts &amp; Residencies:</span><span class="font-semibold">~$150 – $450+ / person (varies by artist/seat)</span></div>
-                  <div class="flex justify-between"><span>On-Site Parking / Rideshare:</span><span class="font-semibold">Paid garage / Venetian bridge walk (~10 min)</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">🎟 Check July 8–12, 2027 show dates on thesphere.com/shows before booking.</span>
+                <div class="flex justify-between"><span>Typical Ticket Range:</span><span class="font-semibold">~$80 – $450+ / person</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Sphere Las Vegas Show / Experience', 'Sphere • 255 Sands Ave, Las Vegas', '2027-07-09', '16:00', '2h')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -1087,30 +1006,15 @@
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-extrabold text-sm text-slate-900">Hoover Dam Visitor Center &amp; Tours (USBR)</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-800">Unscheduled</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">All Ages</span>
                   </div>
-                  <div class="text-xs text-slate-500 mt-0.5">Bureau of Reclamation Dam &amp; Powerplant Tours • ~35 Miles SE of Las Vegas</div>
+                  <div class="text-xs text-slate-500 mt-0.5">Bureau of Reclamation Dam &amp; Powerplant Tours • ~35 Miles SE</div>
                 </div>
                 <span id="venue-chevron-hooverdam" class="text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-lg bg-indigo-50">Details ▾</span>
               </button>
               <div id="venue-details-hooverdam" class="hidden px-4 py-3.5 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 bg-slate-50">
-                <div class="flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
-                  <span>🕒 <strong>Visitor Center Hours:</strong> Daily 9:00 AM – 5:00 PM (closed Thanksgiving &amp; Christmas)</span>
-                  <a href="https://www.usbr.gov/lc/hooverdam/service/index.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">usbr.gov/lc/hooverdam ↗</a>
-                </div>
-                <p class="text-slate-600">
-                  Engineering landmark straddling the Nevada–Arizona border with panoramic overlook views, exhibit gallery, and guided powerplant/dam tours.
-                </p>
-                <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
-                  <div class="font-bold text-slate-900">Typical Visitor Center &amp; Tour Pricing:</div>
-                  <div class="flex justify-between"><span>Overlook &amp; Walk Across Dam Top:</span><span class="font-bold text-emerald-700">Free</span></div>
-                  <div class="flex justify-between"><span>Visitor Center Admission:</span><span class="font-semibold">~$10 Adults • ~$8 Seniors • Free Ages 16 &amp; under</span></div>
-                  <div class="flex justify-between"><span>Powerplant Tour (+ Visitor Center):</span><span class="font-semibold">~$15 Adults • ~$12 Seniors • Free Ages 16 &amp; under</span></div>
-                  <div class="flex justify-between"><span>Dam Tour (+ Powerplant &amp; Visitor Center):</span><span class="font-semibold">~$30 Adults • ~$25 Seniors • Free Ages 16 &amp; under</span></div>
-                </div>
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span class="text-[11px] text-emerald-800">☀️ Start early in July (8–9 AM) for cooler desert weather &amp; security screening.</span>
+                <div class="flex justify-between"><span>Overlook &amp; Dam Top Walk:</span><span class="font-bold text-emerald-700">Free</span></div>
+                <div class="flex justify-end pt-1">
                   <button type="button" onclick="quickScheduleIdea('Hoover Dam Visitor Center & Tour', 'Hoover Dam • Boulder City / NV-AZ Border', '2027-07-08', '09:00', '3h')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition">
                     + Add to Schedule
                   </button>
@@ -1154,7 +1058,7 @@
 
         <div id="admin-validation-report" class="hidden rounded-xl p-3.5 border border-emerald-200 bg-white text-xs text-emerald-950 space-y-1.5"></div>
 
-        <!-- Estimated Average People Fed Widget & Calculation Breakdown (Moved from Food & Cost Tracker) -->
+        <!-- Estimated Average People Fed Widget & Calculation Breakdown -->
         <div id="food-avg-fed-summary" class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div class="space-y-1">
             <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">
@@ -1183,7 +1087,7 @@
             <div>
               <div class="font-bold text-sm text-emerald-950">🍽️ Food Spread Overlap &amp; Cushion Settings</div>
               <p class="text-xs text-emerald-800/90 mt-0.5">
-                Tune how much of each item's servings count toward the overall average fed (because not everyone eats everything) and add a target cushion % to help size item quantities.
+                Tune how much of each item's servings count toward the overall average fed and add a target cushion % to help size item quantities.
               </p>
             </div>
             <button type="button" onclick="resetFoodCushionSettings()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 text-xs font-semibold border border-emerald-200 self-start sm:self-auto shrink-0">
@@ -1227,7 +1131,7 @@
               </span>
             </div>
             <p class="text-xs text-emerald-800/80 mt-0.5">
-              Filter and sort your saved roster by RSVP status or activity (e.g., Bowling), download a spreadsheet-ready CSV/JSON export, or import new family members.
+              Filter and sort your saved roster by RSVP status or activity, download a spreadsheet-ready CSV/JSON export, or import new family members.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -1322,12 +1226,12 @@
         <button onclick="closeShareModal()" class="text-emerald-700 hover:text-emerald-950 text-xl font-bold">&times;</button>
       </div>
       <p class="text-xs text-emerald-900/80">
-        Current room code is set to <span id="modal-current-room-label" class="font-mono font-bold">LOCKETT2027</span>. Keep this same room code and host URL when updating the site so your family can keep using the exact same link.
+        Current room code is <span id="modal-current-room-label" class="font-mono font-bold">(will update)</span>. Keep this room code and your hosted site URL the same whenever you update <code class="bg-emerald-50 px-1 rounded">index.html</code> so your family's link never changes.
       </p>
       <div>
         <label class="block text-xs font-semibold text-emerald-950 mb-1">Room Code</label>
         <div class="flex gap-2">
-          <input id="room-code-input" type="text" placeholder="e.g. LOCKETT2027" class="flex-1 px-3.5 py-2 rounded-xl border border-emerald-200 text-sm font-mono uppercase" />
+          <input id="room-code-input" type="text" placeholder="(will update)" class="flex-1 px-3.5 py-2 rounded-xl border border-emerald-200 text-sm font-mono" />
           <button onclick="switchRoomCode()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">
             Apply
           </button>
@@ -1393,16 +1297,6 @@
         </div>
         <button onclick="closeRosterImportModal()" class="text-emerald-700 hover:text-emerald-950 text-xl font-bold">&times;</button>
       </div>
-      <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 space-y-1">
-        <div class="font-bold">Supported Columns (Including Contact Info, Spouse &amp; Multi-Generation Parent Links):</div>
-        <div>
-          • <strong>First Name</strong> &amp; <strong>Last Name</strong> (required) &nbsp;•&nbsp;
-          <strong>Birthday</strong> (<code class="bg-white px-1 rounded border border-emerald-200">MM-DD</code> or <code class="bg-white px-1 rounded border border-emerald-200">MM-DD-YYYY</code>) &nbsp;•&nbsp;
-          <strong>Suffix</strong> (<code class="bg-white px-1 rounded border border-emerald-200">None</code>, <code class="bg-white px-1 rounded border border-emerald-200">Jr.</code>, <code class="bg-white px-1 rounded border border-emerald-200">I</code>, <code class="bg-white px-1 rounded border border-emerald-200">II</code>, <code class="bg-white px-1 rounded border border-emerald-200">III</code>) &nbsp;•&nbsp;
-          <strong>Phone</strong> &amp; <strong>Email</strong> (for adults) &nbsp;•&nbsp;
-          <strong>Spouse / Partner</strong> &amp; <strong>Parent / Guardian</strong>
-        </div>
-      </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-emerald-50/40 p-3.5 rounded-xl border border-emerald-200">
         <div>
@@ -1424,10 +1318,9 @@
             Load Multi-Gen Sample CSV
           </button>
         </div>
-        <textarea id="roster-import-text" rows="6" oninput="validateRosterImportInput()" placeholder="First Name,Last Name,Suffix,Birthday,Age Group,Spouse / Partner,Parent / Guardian,Reunion RSVP,Activities Attending&#10;Evelyn,Lockett,,02-14-1952,Adult,,,Confirmed,Saturday Family Brunch&#10;Derrick,Lockett,Jr.,04-12-1974,Adult,Brianna Lockett,Evelyn Lockett,Confirmed,Saturday Family Brunch; Family Bowling Tournament" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs font-mono focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
+        <textarea id="roster-import-text" rows="6" oninput="validateRosterImportInput()" placeholder="First Name,Last Name,Suffix,Birthday (MM-DD or MM-DD-YYYY),Age Group,Spouse / Partner,Parent / Guardian,Reunion RSVP,Activities Attending&#10;Evelyn,Lockett,,02-14-1952,Adult,,,Confirmed,Saturday Family Brunch&#10;Derrick,Lockett,Jr.,04-12,Adult,Brianna Lockett,Evelyn Lockett,Confirmed,Saturday Family Brunch; Family Bowling Tournament" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-xs font-mono focus:ring-2 focus:ring-emerald-600 outline-none"></textarea>
       </div>
 
-      <!-- Live Validation Report Box -->
       <div id="roster-import-validation" class="rounded-xl p-3.5 border border-emerald-200 bg-emerald-50/40 text-xs text-emerald-900">
         Paste CSV/JSON or upload a file above to run automatic validation.
       </div>
@@ -1447,10 +1340,6 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-emerald-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-xl border border-emerald-600/40"></div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
     const ROOM_CATALOG = {
       'gv-2br': { label: 'Grandview — 2-Bedroom Lockoff Suite', rate: 245, fee: 15 },
       'gv-1br': { label: 'Grandview — 1-Bedroom Full Suite', rate: 150, fee: 15 },
@@ -1566,13 +1455,10 @@
       ]
     };
 
-    const PERMANENT_DEFAULT_ROOM_CODE = 'LOCKETT2027';
+    const PERMANENT_DEFAULT_ROOM_CODE = '(will update)';
     const urlParams = new URLSearchParams(window.location.search);
-    let currentRoomCode = (urlParams.get('room') || PERMANENT_DEFAULT_ROOM_CODE).toUpperCase();
+    let currentRoomCode = (urlParams.get('room') || PERMANENT_DEFAULT_ROOM_CODE).trim();
     let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    let db = null;
-    let currentUser = null;
-    let unsubscribeRoom = null;
     let draggedPersonId = null;
     let draggedActivityId = null;
     let openActivityRsvpId = null;
@@ -1590,6 +1476,29 @@
 
     const ROSTER_DB_STORAGE_KEY = 'lv_reunion_saved_roster_db_v1';
     const PERSISTENT_USER_STATE_KEY = 'lv_reunion_user_state_v1';
+
+    function populateBirthYearDropdown() {
+      const yearSel = document.getElementById('person-bday-year');
+      if (!yearSel) return;
+      const currentVal = yearSel.value;
+      let options = '<option value="">YYYY (opt)</option>';
+      for (let y = 2027; y >= 1920; y--) {
+        options += `<option value="${y}">${y}</option>`;
+      }
+      yearSel.innerHTML = options;
+      if (currentVal) yearSel.value = currentVal;
+    }
+
+    function toggleBirthdayFormat() {
+      const fmtSel = document.getElementById('person-bday-format');
+      const yearSel = document.getElementById('person-bday-year');
+      if (!fmtSel || !yearSel) return;
+      const showYear = fmtSel.value === 'MM-DD-YYYY';
+      yearSel.classList.toggle('hidden', !showYear);
+      if (!showYear) {
+        yearSel.value = '';
+      }
+    }
 
     function formatRoomLabel(code) {
       return code || PERMANENT_DEFAULT_ROOM_CODE;
@@ -1627,24 +1536,23 @@
     }
 
     function formatBirthdayDisplay(person) {
-      const m = String(person.birthdayMonth || '').padStart(2, '0');
-      const d = String(person.birthdayDay || '').padStart(2, '0');
-      const monthLabel = MONTH_SHORT[m];
+      const m = String(person.birthdayMonth || '').trim().padStart(2, '0');
+      const d = String(person.birthdayDay || '').trim().padStart(2, '0');
+      const hasValidMonth = Boolean(person.birthdayMonth && MONTH_SHORT[m]);
       const dayNum = parseInt(d, 10);
+      const hasValidDay = Boolean(person.birthdayDay && dayNum >= 1 && dayNum <= 31);
       const y = String(person.birthdayYear || '').trim();
-      const hasValidMonth = Boolean(monthLabel);
-      const hasValidDay = Boolean(dayNum && dayNum >= 1 && dayNum <= 31);
 
       if (hasValidMonth && hasValidDay) {
-        return y ? `${monthLabel} ${dayNum}, ${y}` : `${monthLabel} ${dayNum}`;
+        return y ? `${m}-${d}-${y}` : `${m}-${d}`;
       }
       if (hasValidMonth) {
-        return y ? `${monthLabel} ${y}` : monthLabel;
+        return y ? `${MONTH_SHORT[m]} ${y}` : MONTH_SHORT[m];
       }
       if (hasValidDay) {
-        return y ? `Day ${dayNum}, ${y}` : `Day ${dayNum}`;
+        return y ? `Day ${d}, ${y}` : `Day ${d}`;
       }
-      return y ? `Born ${y}` : 'Bday not set';
+      return y ? `${y}` : 'Not provided';
     }
 
     function computeAgeAtReunion(monthStr, dayStr, yearStr) {
@@ -1670,14 +1578,65 @@
       if (!cleaned) return { valid: true, value: '' };
       const digits = cleaned.replace(/\D/g, '');
       const normalizedDigits = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
-      if (normalizedDigits.length !== 10 || !/^[2-9]\d{2}[2-9]\d{6}$/.test(normalizedDigits)) {
+      if (normalizedDigits.length !== 10) {
         return {
           valid: false,
-          reason: 'Please enter a valid 10-digit phone number (e.g., 702-555-0199).'
+          reason: 'If entering a phone number, please use 10 digits like (555) 555-5555 (or leave it blank).'
         };
       }
       const formatted = `(${normalizedDigits.slice(0, 3)}) ${normalizedDigits.slice(3, 6)}-${normalizedDigits.slice(6)}`;
       return { valid: true, value: formatted };
+    }
+
+    function formatPhoneDigitsPartial(rawVal) {
+      let digits = String(rawVal || '').replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('1')) {
+        digits = digits.slice(1);
+      }
+      digits = digits.slice(0, 10);
+      if (digits.length === 0) return '';
+      if (digits.length <= 3) return `(${digits}`;
+      if (digits.length <= 6) return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+      return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+    }
+
+    function formatPhoneInputLive(inputEl) {
+      if (!inputEl) return;
+      inputEl.value = formatPhoneDigitsPartial(inputEl.value);
+    }
+
+    function splitEmailParts(rawEmail) {
+      const cleaned = String(rawEmail || '').trim();
+      if (!cleaned) return { user: '', domain: '' };
+      const atIdx = cleaned.indexOf('@');
+      if (atIdx === -1) return { user: cleaned, domain: '' };
+      return {
+        user: cleaned.slice(0, atIdx).trim(),
+        domain: cleaned.slice(atIdx + 1).trim()
+      };
+    }
+
+    function combineEmailParts(userPart, domainPart) {
+      const u = String(userPart || '').trim();
+      const d = String(domainPart || '').trim().replace(/^@+/, '');
+      if (!u && !d) return '';
+      if (u.includes('@') && !d) return u;
+      if (!u || !d) return `${u}@${d}`;
+      return `${u}@${d}`;
+    }
+
+    function syncEmailDomainInput(userEl, domainInputId) {
+      if (!userEl) return;
+      const val = String(userEl.value || '');
+      if (val.includes('@')) {
+        const [u, ...rest] = val.split('@');
+        userEl.value = u;
+        const domainEl = document.getElementById(domainInputId);
+        if (domainEl) {
+          if (rest.join('@')) domainEl.value = rest.join('@');
+          domainEl.focus();
+        }
+      }
     }
 
     function normalizeAndValidateEmail(rawEmail) {
@@ -1687,7 +1646,7 @@
       if (!emailRegex.test(cleaned)) {
         return {
           valid: false,
-          reason: 'Please enter a valid email address (e.g., name@example.com).'
+          reason: 'Please enter both the email name and domain after @ (or leave both blank).'
         };
       }
       return { valid: true, value: cleaned };
@@ -1806,6 +1765,9 @@
       } catch (e) {
         // Ignore history restrictions in sandboxed iframes
       }
+      const headerCode = document.getElementById('header-room-code');
+      if (headerCode) headerCode.textContent = formatRoomLabel(code);
+      updateSyncBadge(`Room ${formatRoomLabel(code)} • Saved Locally`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
     }
 
     function persistRosterDatabase() {
@@ -1912,85 +1874,6 @@
         // Ignore quota errors
       }
       persistRosterDatabase();
-      if (db && currentUser && currentRoomCode) {
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'reunion_rooms', currentRoomCode);
-        setDoc(roomRef, { payload: JSON.stringify(appState), updatedAt: Date.now() }, { merge: true }).catch(() => {});
-      }
-    }
-
-    async function initFirebaseSync() {
-      const headerCode = document.getElementById('header-room-code');
-      if (headerCode) headerCode.textContent = formatRoomLabel(currentRoomCode);
-
-      if (typeof __firebase_config === 'undefined') {
-        updateSyncBadge(`Room ${formatRoomLabel(currentRoomCode)} • Local Sync`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
-        return;
-      }
-      try {
-        const firebaseConfig = JSON.parse(__firebase_config);
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-        subscribeToRoom(currentRoomCode);
-      } catch (err) {
-        updateSyncBadge(`Room ${formatRoomLabel(currentRoomCode)} • Local Mode`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
-      }
-    }
-
-    function subscribeToRoom(roomCode) {
-      if (unsubscribeRoom) {
-        unsubscribeRoom();
-        unsubscribeRoom = null;
-      }
-      const headerCode = document.getElementById('header-room-code');
-      if (headerCode) headerCode.textContent = formatRoomLabel(roomCode);
-
-      if (!db || !currentUser || !roomCode) {
-        updateSyncBadge(`Room ${formatRoomLabel(roomCode)} • Local`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
-        return;
-      }
-      try {
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'reunion_rooms', roomCode);
-        updateSyncBadge(`Live Sync: ${roomCode}`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
-        unsubscribeRoom = onSnapshot(roomRef, (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data();
-          if (!data || !data.payload) return;
-          try {
-            const parsed = JSON.parse(data.payload);
-            appState = {
-              ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
-              ...parsed,
-              foodCushion: { ...DEFAULT_STATE.foodCushion, ...(parsed.foodCushion || {}) },
-              lodging: { ...DEFAULT_STATE.lodging, ...(parsed.lodging || {}) }
-            };
-            normalizePeopleRecords();
-            localStorage.setItem(`lv_reunion_state_${roomCode}`, JSON.stringify(appState));
-            const taxInput = document.getElementById('tax-rate-input');
-            if (taxInput) taxInput.value = appState.foodTaxRate;
-            syncFoodCushionInputsFromState();
-            syncLodgingInputsFromState();
-            recalculateAll();
-            renderAll();
-          } catch (e) {
-            // Ignore malformed payload
-          }
-        }, () => {
-          updateSyncBadge(`Room ${formatRoomLabel(roomCode)} • Local Mode`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
-        });
-      } catch (err) {
-        updateSyncBadge(`Room ${formatRoomLabel(roomCode)} • Local Mode`, 'bg-emerald-500/25 text-emerald-100 border-emerald-300/35');
-      }
     }
 
     function switchTab(tabName) {
@@ -2025,13 +1908,15 @@
       const spouseSel = document.getElementById('person-spouse');
       const contactFields = document.querySelectorAll('.adult-contact-field');
       const phoneInput = document.getElementById('person-phone');
-      const emailInput = document.getElementById('person-email');
+      const emailUserInput = document.getElementById('person-email-user');
+      const emailDomainInput = document.getElementById('person-email-domain');
       contactFields.forEach((field) => {
         field.classList.toggle('hidden', age !== 'adult');
       });
       if (age !== 'adult') {
         if (phoneInput) phoneInput.value = '';
-        if (emailInput) emailInput.value = '';
+        if (emailUserInput) emailUserInput.value = '';
+        if (emailDomainInput) emailDomainInput.value = '';
       }
       if (!spouseSel) return;
       if (age !== 'adult') {
@@ -2185,40 +2070,24 @@
       const firstInput = document.getElementById('person-first-name');
       const lastInput = document.getElementById('person-last-name');
       const suffixSel = document.getElementById('person-suffix');
+      const fmtSel = document.getElementById('person-bday-format');
       const monthSel = document.getElementById('person-bday-month');
       const daySel = document.getElementById('person-bday-day');
-      const yearInput = document.getElementById('person-bday-year');
+      const yearSel = document.getElementById('person-bday-year');
 
       const firstName = (firstInput.value || '').trim();
       const lastName = (lastInput.value || '').trim();
       const suffix = normalizeSuffix(suffixSel.value);
+      const bdayFormat = fmtSel ? fmtSel.value : 'MM-DD';
       const rawMonth = (monthSel.value || '').trim();
       const rawDay = (daySel.value || '').trim();
       const birthdayMonth = rawMonth ? rawMonth.padStart(2, '0') : '';
       const birthdayDay = rawDay ? rawDay.padStart(2, '0') : '';
-      const birthdayYear = (yearInput.value || '').trim();
+      const birthdayYear = bdayFormat === 'MM-DD-YYYY' ? (yearSel?.value || '').trim() : '';
 
       if (!firstName || !lastName) {
         showToast('Please enter both First Name and Last Name.');
         return;
-      }
-      if (birthdayMonth && !MONTH_SHORT[birthdayMonth]) {
-        showToast('Please select a valid birth month.');
-        return;
-      }
-      if (birthdayDay) {
-        const dNum = parseInt(birthdayDay, 10);
-        if (Number.isNaN(dNum) || dNum < 1 || dNum > 31) {
-          showToast('Please select a valid birth day.');
-          return;
-        }
-      }
-      if (birthdayYear) {
-        const yNum = parseInt(birthdayYear, 10);
-        if (Number.isNaN(yNum) || yNum < 1900 || yNum > 2030) {
-          showToast('Birth year must be between 1900 and 2030 (or left blank).');
-          return;
-        }
       }
 
       const selectedAgeGroup = document.getElementById('person-age').value;
@@ -2226,7 +2095,9 @@
         ? deriveAgeGroupFromBirthYear(birthdayMonth, birthdayDay, birthdayYear, selectedAgeGroup)
         : selectedAgeGroup;
       const rawPhoneInput = ageGroup === 'adult' ? (document.getElementById('person-phone')?.value || '').trim() : '';
-      const rawEmailInput = ageGroup === 'adult' ? (document.getElementById('person-email')?.value || '').trim() : '';
+      const rawEmailUser = ageGroup === 'adult' ? (document.getElementById('person-email-user')?.value || '').trim() : '';
+      const rawEmailDomain = ageGroup === 'adult' ? (document.getElementById('person-email-domain')?.value || '').trim() : '';
+      const rawEmailInput = ageGroup === 'adult' ? combineEmailParts(rawEmailUser, rawEmailDomain) : '';
       const phoneCheck = normalizeAndValidatePhone(rawPhoneInput);
       if (!phoneCheck.valid) {
         showToast(phoneCheck.reason);
@@ -2236,7 +2107,11 @@
       const emailCheck = normalizeAndValidateEmail(rawEmailInput);
       if (!emailCheck.valid) {
         showToast(emailCheck.reason);
-        document.getElementById('person-email')?.focus();
+        if (!rawEmailUser) {
+          document.getElementById('person-email-user')?.focus();
+        } else {
+          document.getElementById('person-email-domain')?.focus();
+        }
         return;
       }
       const phone = phoneCheck.value;
@@ -2286,11 +2161,13 @@
       suffixSel.value = '';
       monthSel.value = '';
       daySel.value = '';
-      yearInput.value = '';
+      if (yearSel) yearSel.value = '';
       const phoneEl = document.getElementById('person-phone');
-      const emailEl = document.getElementById('person-email');
+      const emailUserEl = document.getElementById('person-email-user');
+      const emailDomainEl = document.getElementById('person-email-domain');
       if (phoneEl) phoneEl.value = '';
-      if (emailEl) emailEl.value = '';
+      if (emailUserEl) emailUserEl.value = '';
+      if (emailDomainEl) emailDomainEl.value = '';
       document.getElementById('person-spouse').value = '';
       document.getElementById('person-parent').value = '';
       toggleFamilyLinkSelects();
@@ -2320,7 +2197,7 @@
       if (lastInput && lastName) lastInput.value = lastName;
       renderRoster();
       if (firstInput) firstInput.focus();
-      showToast(`Adding spouse/partner for ${personName} — enter first name & birthday above.`);
+      showToast(`Adding spouse/partner for ${personName} — enter first name above.`);
     }
 
     function quickAddChildOrFamily(parentId, parentName, lastName, defaultAgeGroup = 'child') {
@@ -2421,6 +2298,11 @@
         });
       }
       renderRoster();
+    }
+
+    function updatePersonEmailParts(id, userPart, domainPart) {
+      const combined = combineEmailParts(userPart, domainPart);
+      updatePersonField(id, 'email', combined);
     }
 
     function updatePersonField(id, field, value) {
@@ -2639,20 +2521,23 @@
 
         const parentBadge =
           person.parentName && (rosterQueryState.sortBy !== 'household' || depth > 0)
-            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-900 border border-emerald-200">👪 ${person.ageGroup === 'adult' ? 'Adult Child' : 'Child'} of ${escapeHtml(person.parentName)}</span>`
+            ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">Parent: ${escapeHtml(person.parentName)}</span>`
             : '';
 
+        const emailParts = splitEmailParts(person.email || '');
         const adultContactInputs =
           person.ageGroup === 'adult'
             ? `<div class="mt-2 flex flex-wrap items-center gap-2">
                 <label class="inline-flex items-center gap-1.5 text-[11px] text-emerald-900 bg-emerald-50/50 border border-emerald-200 rounded-lg px-2 py-1">
                   <span>📞</span>
-                  <input type="tel" value="${escapeHtml(person.phone || '')}" placeholder="Add phone" onchange="updatePersonField('${person.id}', 'phone', this.value)" class="w-32 bg-transparent text-xs text-emerald-950 focus:outline-none" />
+                  <input type="tel" inputmode="numeric" maxlength="14" value="${escapeHtml(formatPhoneDigitsPartial(person.phone || ''))}" placeholder="(555) 555-5555" oninput="formatPhoneInputLive(this)" onchange="updatePersonField('${person.id}', 'phone', this.value)" class="w-32 bg-transparent text-xs text-emerald-950 focus:outline-none" />
                 </label>
-                <label class="inline-flex items-center gap-1.5 text-[11px] text-emerald-900 bg-emerald-50/50 border border-emerald-200 rounded-lg px-2 py-1">
-                  <span>✉️</span>
-                  <input type="email" value="${escapeHtml(person.email || '')}" placeholder="Add email" onchange="updatePersonField('${person.id}', 'email', this.value)" class="w-44 bg-transparent text-xs text-emerald-950 focus:outline-none" />
-                </label>
+                <div class="inline-flex items-center text-[11px] text-emerald-900 bg-white border border-emerald-200 rounded-lg overflow-hidden">
+                  <span class="pl-2 pr-1 text-emerald-700">✉️</span>
+                  <input id="edit-email-user-${person.id}" type="text" value="${escapeHtml(emailParts.user)}" placeholder="username" oninput="syncEmailDomainInput(this, 'edit-email-domain-${person.id}')" onchange="updatePersonEmailParts('${person.id}', this.value, document.getElementById('edit-email-domain-${person.id}').value)" class="w-24 py-1 pr-1 bg-transparent text-xs text-emerald-950 focus:outline-none" />
+                  <span class="px-1.5 py-1 bg-emerald-50 border-x border-emerald-200 font-extrabold text-emerald-800 select-none">@</span>
+                  <input id="edit-email-domain-${person.id}" type="text" list="email-domain-suggestions" value="${escapeHtml(emailParts.domain)}" placeholder="domain.com" onchange="updatePersonEmailParts('${person.id}', document.getElementById('edit-email-user-${person.id}').value, this.value)" class="w-28 py-1 px-1.5 bg-transparent text-xs text-emerald-950 focus:outline-none" />
+                </div>
               </div>`
             : '';
 
@@ -3147,8 +3032,8 @@
       textArea.value = [
         'First Name,Last Name,Suffix,Birthday,Age Group,Phone,Email,Spouse / Partner,Parent / Guardian,Reunion RSVP,Activities Attending',
         `Evelyn,Lockett,,02-14-1952,Adult,702-555-0101,evelyn@example.com,,,Confirmed,${sampleAct1}`,
-        `Derrick,Lockett,Jr.,04-12-1974,Adult,702-555-0102,derrick@example.com,Brianna Lockett,Evelyn Lockett,Confirmed,${sampleAct1}; ${sampleAct2}`,
-        `Brianna,Lockett,,08-05-1976,Adult,702-555-0103,brianna@example.com,Derrick Lockett Jr.,,Confirmed,${sampleAct1}; ${sampleAct2}`,
+        `Derrick,Lockett,Jr.,04-12,Adult,,,Brianna Lockett,Evelyn Lockett,Confirmed,${sampleAct1}; ${sampleAct2}`,
+        `Brianna,Lockett,,,Adult,,,Derrick Lockett Jr.,,Confirmed,${sampleAct1}; ${sampleAct2}`,
         `Chloe,Lockett,,11-18-2016,Child,,,,Derrick Lockett Jr.,Confirmed,${sampleAct2}`
       ].join('\n');
       validateRosterImportInput();
@@ -3156,10 +3041,12 @@
 
     function parseBirthdayInput(rawBday) {
       const s = String(rawBday || '').trim();
-      if (!s) return { valid: true, birthdayMonth: '', birthdayDay: '', birthdayYear: '' };
+      if (!s || s.toLowerCase() === 'not provided' || s.toLowerCase() === 'bday not set' || s.toLowerCase() === 'none' || s.toLowerCase() === 'n/a') {
+        return { valid: true, birthdayMonth: '', birthdayDay: '', birthdayYear: '' };
+      }
       const match = s.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{4}))?$/);
       if (!match) {
-        return { valid: false, reason: `Invalid birthday "${s}". Use MM-DD or MM-DD-YYYY (e.g., 07-14 or 07-14-1990).` };
+        return { valid: false, reason: `Invalid birthday "${s}". Use MM-DD or MM-DD-YYYY (e.g., 07-14 or 07-14-1990), or leave blank.` };
       }
       const m = match[1].padStart(2, '0');
       const d = match[2].padStart(2, '0');
@@ -3237,6 +3124,8 @@
       const fullName = formatPersonFullName({ firstName, lastName, suffix });
       const rawPhone = String(rawItem.phone ?? rawItem.Phone ?? rawItem['Phone Number'] ?? '').trim();
       const rawEmail = String(rawItem.email ?? rawItem.Email ?? rawItem['Email Address'] ?? '').trim();
+      const phoneCheck = normalizeAndValidatePhone(rawPhone);
+      const emailCheck = normalizeAndValidateEmail(rawEmail);
       return {
         firstName,
         lastName,
@@ -3246,8 +3135,8 @@
         birthdayDay: bday.birthdayDay,
         birthdayYear: bday.birthdayYear,
         ageGroup,
-        phone: ageGroup === 'adult' ? rawPhone : '',
-        email: ageGroup === 'adult' ? rawEmail : '',
+        phone: ageGroup === 'adult' && phoneCheck.valid ? phoneCheck.value : '',
+        email: ageGroup === 'adult' && emailCheck.valid ? emailCheck.value : '',
         spouseName: String(rawItem.spouseName ?? rawItem.spouse ?? rawItem['Spouse / Partner'] ?? '').trim(),
         parentName: String(rawItem.parentName ?? rawItem.parent ?? rawItem['Parent / Guardian'] ?? '').trim(),
         rsvp,
@@ -4534,7 +4423,7 @@
     }
 
     function switchRoomCode() {
-      const raw = (document.getElementById('room-code-input').value || '').trim().toUpperCase();
+      const raw = (document.getElementById('room-code-input').value || '').trim();
       currentRoomCode = raw || PERMANENT_DEFAULT_ROOM_CODE;
       syncRoomUrlInAddressBar(currentRoomCode);
       loadLocalCache();
@@ -4549,7 +4438,6 @@
       recalculateAll();
       renderAll();
       saveState();
-      subscribeToRoom(currentRoomCode);
       showToast(`Room set to ${formatRoomLabel(currentRoomCode)} (link updated).`);
     }
 
@@ -4614,7 +4502,7 @@
       recordCheck(
         'Import Validation & Non-Destructive Update Matching',
         Boolean(validSample) && testErrors.length === 0 && invalidSuffixErrors.length > 0,
-        'Validates required names/suffix/age/RSVP, treats birthday month & day as optional, preserves spouse & multi-gen parent links, and rejects malformed fields.'
+        'Validates required names/suffix/age/RSVP, treats birthday (MM-DD or MM-DD-YYYY), phone, and email as optional, preserves spouse & multi-gen parent links, and rejects malformed fields.'
       );
 
       const rows = getEnrichedAndFilteredRoster();
@@ -4674,6 +4562,10 @@
     Object.assign(window, {
       switchTab,
       toggleAdminResetSection,
+      toggleBirthdayFormat,
+      formatPhoneInputLive,
+      syncEmailDomainInput,
+      updatePersonEmailParts,
       toggleFamilyLinkSelects,
       handleAddPerson,
       quickAddSpouse,
@@ -4743,6 +4635,8 @@
     });
 
     // Boot
+    populateBirthYearDropdown();
+    toggleBirthdayFormat();
     syncRoomUrlInAddressBar(currentRoomCode);
     loadLocalCache();
     runNightlyBackupIfNeeded();
@@ -4754,7 +4648,6 @@
     renderAll();
     saveState();
     switchTab(appState.activeTab || 'people');
-    initFirebaseSync();
   </script>
 </body>
 </html>
