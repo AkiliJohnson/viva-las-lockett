@@ -112,6 +112,7 @@
               <select id="person-suffix" class="w-full px-3 py-2.5 rounded-xl border border-emerald-200 text-sm bg-white">
                 <option value="">Suffix: None</option>
                 <option value="Jr.">Jr.</option>
+                <option value="Sr.">Sr.</option>
                 <option value="I">I</option>
                 <option value="II">II</option>
                 <option value="III">III</option>
@@ -1389,7 +1390,7 @@
     let costcoLookupCategory = 'ALL';
     let foodTableFilterCategory = 'ALL';
 
-    const VALID_SUFFIXES = ['', 'Jr.', 'I', 'II', 'III'];
+    const VALID_SUFFIXES = ['', 'Jr.', 'Sr.', 'I', 'II', 'III'];
     const MONTH_SHORT = {
       '01': 'Jan', '02': 'Feb', '03': 'Mar', '04': 'Apr',
       '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Aug',
@@ -1521,6 +1522,7 @@
       if (!cleaned || cleaned.toLowerCase() === 'none') return '';
       const lower = cleaned.toLowerCase().replace(/\.$/, '');
       if (lower === 'jr') return 'Jr.';
+      if (lower === 'sr') return 'Sr.';
       if (lower === 'i') return 'I';
       if (lower === 'ii') return 'II';
       if (lower === 'iii') return 'III';
@@ -2590,6 +2592,7 @@
                           <select id="edit-suffix-${person.id}" class="px-2 py-1 rounded-lg border border-emerald-300 bg-white text-xs font-semibold text-emerald-950">
                             <option value="" ${normalizeSuffix(person.suffix) === '' ? 'selected' : ''}>No Suffix</option>
                             <option value="Jr." ${normalizeSuffix(person.suffix) === 'Jr.' ? 'selected' : ''}>Jr.</option>
+                            <option value="Sr." ${normalizeSuffix(person.suffix) === 'Sr.' ? 'selected' : ''}>Sr.</option>
                             <option value="I" ${normalizeSuffix(person.suffix) === 'I' ? 'selected' : ''}>I</option>
                             <option value="II" ${normalizeSuffix(person.suffix) === 'II' ? 'selected' : ''}>II</option>
                             <option value="III" ${normalizeSuffix(person.suffix) === 'III' ? 'selected' : ''}>III</option>
@@ -3080,7 +3083,7 @@
 
       const cleanedSuffixStr = String(rawSuffix || '').trim();
       if (cleanedSuffixStr && cleanedSuffixStr.toLowerCase() !== 'none' && !suffix) {
-        errors.push(`${labelPrefix} (${firstName} ${lastName}): Suffix "${cleanedSuffixStr}" must be None, Jr., I, II, or III.`);
+        errors.push(`${labelPrefix} (${firstName} ${lastName}): Suffix "${cleanedSuffixStr}" must be None, Jr., Sr., I, II, or III.`);
         return null;
       }
 
