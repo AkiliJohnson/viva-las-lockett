@@ -98,7 +98,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5">
         <h2 class="text-lg font-bold text-emerald-950 mb-1">Add Family Member &amp; Link Family Tree</h2>
         <p class="text-xs text-emerald-800/80 mb-4">
-          Link <strong>Spouses/Partners</strong>, <strong>Adult Children</strong> (e.g., 70+ Parent → 50+ Adult Child → Grandkids), or <strong>Kids/Teens</strong>. Birthday (<strong>MM-DD</strong> or <strong>MM-DD-YYYY</strong>), phone number, and email are completely optional.
+          Link <strong>Spouses/Partners</strong>, <strong>Adult Children</strong> (e.g., 70+ Parent → 50+ Adult Child &amp; Spouse → Grandkids), or <strong>Kids/Teens</strong>. Birthday (<strong>MM-DD</strong> or <strong>MM-DD-YYYY</strong>), phone number, and email are completely optional.
         </p>
         <form onsubmit="handleAddPerson(event)" class="space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
@@ -226,7 +226,7 @@
           <div>
             <h3 class="font-bold text-emerald-950">Multi-Generation Family Trees &amp; Households</h3>
             <p class="text-xs text-emerald-800/80">
-              Spouses appear side-by-side in their household, with children, adult children (e.g., 50+ under 70+ parent), and grandkids nested cleanly underneath.
+              Spouses stay nested directly with their partner in the family tree, with children, adult children (e.g., 18+ daughter &amp; her spouse under parent), and grandkids grouped cleanly underneath.
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -2010,7 +2010,7 @@
       appState.people.forEach((p) => {
         if (p.spouseId) {
           const partner = appState.people.find((x) => x.id === p.spouseId);
-          if (partner && !partner.spouseId) {
+          if (partner && partner.spouseId !== p.id) {
             partner.spouseId = p.id;
           }
         }
@@ -2343,6 +2343,25 @@
       return filtered;
     }
 
+    function expandAncestorsForPerson(personId) {
+      const byId = new Map(appState.people.map((p) => [p.id, p]));
+      const visited = new Set();
+      let curr = byId.get(personId);
+      while (curr && !visited.has(curr.id)) {
+        visited.add(curr.id);
+        expandedHouseholdIds.add(curr.id);
+        if (curr.spouseId) {
+          expandedHouseholdIds.add(curr.spouseId);
+          const sp = byId.get(curr.spouseId);
+          if (sp && sp.parentId && !curr.parentId) {
+            curr = byId.get(sp.parentId);
+            continue;
+          }
+        }
+        curr = curr.parentId ? byId.get(curr.parentId) : null;
+      }
+    }
+
     function handleAddPerson(e) {
       e.preventDefault();
       const firstInput = document.getElementById('person-first-name');
@@ -2419,13 +2438,11 @@
 
       if (spouseId) {
         setSpouseLink(newId, spouseId);
+        expandAncestorsForPerson(spouseId);
       }
       if (parentId) {
-        expandedHouseholdIds.add(parentId);
+        expandAncestorsForPerson(parentId);
         const parentObj = appState.people.find((p) => p.id === parentId);
-        if (parentObj && parentObj.spouseId) {
-          expandedHouseholdIds.add(parentObj.spouseId);
-        }
         if (ageGroup !== 'adult') {
           expandedKidsUnderParentIds.add(parentId);
           if (parentObj && parentObj.spouseId) {
@@ -2460,7 +2477,7 @@
     }
 
     function quickAddSpouse(personId, personName, lastName) {
-      expandedHouseholdIds.add(personId);
+      expandAncestorsForPerson(personId);
       const firstInput = document.getElementById('person-first-name');
       const lastInput = document.getElementById('person-last-name');
       const ageSel = document.getElementById('person-age');
@@ -2479,7 +2496,7 @@
     }
 
     function quickAddChildOrFamily(parentId, parentName, lastName, defaultAgeGroup = 'child') {
-      expandedHouseholdIds.add(parentId);
+      expandAncestorsForPerson(parentId);
       if (defaultAgeGroup !== 'adult') {
         expandedKidsUnderParentIds.add(parentId);
       }
@@ -2501,10 +2518,18 @@
     }
 
     function toggleHouseholdCollapse(personId) {
-      if (expandedHouseholdIds.has(personId)) {
-        expandedHouseholdIds.delete(personId);
-      } else {
+      const person = appState.people.find((p) => p.id === personId);
+      const partnerId = person && person.spouseId ? person.spouseId : null;
+      const shouldOpen =
+        !expandedHouseholdIds.has(personId) &&
+        !(partnerId && expandedHouseholdIds.has(partnerId));
+
+      if (shouldOpen) {
         expandedHouseholdIds.add(personId);
+        if (partnerId) expandedHouseholdIds.add(partnerId);
+      } else {
+        expandedHouseholdIds.delete(personId);
+        if (partnerId) expandedHouseholdIds.delete(partnerId);
       }
       renderRoster();
     }
@@ -2605,6 +2630,10 @@
         p.email = emailCheck.value;
       } else if (field === 'spouseId') {
         setSpouseLink(id, value || null);
+        if (value) {
+          expandAncestorsForPerson(id);
+          expandAncestorsForPerson(value);
+        }
       } else if (field === 'parentId') {
         if (value && wouldCreateParentCycle(id, value)) {
           showToast('Cannot set that parent because it would create a family loop.');
@@ -2612,7 +2641,7 @@
           return;
         }
         p.parentId = value || null;
-        if (p.parentId) expandedHouseholdIds.add(p.parentId);
+        if (p.parentId) expandAncestorsForPerson(p.parentId);
       } else if (field === 'ageGroup') {
         p.ageGroup = value;
         if (value !== 'adult') {
@@ -2678,7 +2707,7 @@
 
       if (dragged.ageGroup !== 'adult' && target.ageGroup === 'adult' && !wouldCreateParentCycle(dragged.id, target.id)) {
         dragged.parentId = target.id;
-        expandedHouseholdIds.add(target.id);
+        expandAncestorsForPerson(target.id);
       }
 
       const fromIdx = appState.people.findIndex((p) => p.id === draggedPersonId);
@@ -2743,7 +2772,9 @@
 
         const actCount = person.attendingActivities ? person.attendingActivities.length : 0;
         const isActsExpanded = expandedPersonActivitiesIds.has(person.id);
-        const isTreeExpanded = expandedHouseholdIds.has(collapseKey);
+        const isTreeExpanded =
+          expandedHouseholdIds.has(collapseKey) ||
+          (person.spouseId && expandedHouseholdIds.has(person.spouseId));
         const isEditingName = editingPersonNameIds.has(person.id);
 
         const ageLabel =
@@ -3009,26 +3040,33 @@
           const minorKids = directChildren.filter((c) => c.ageGroup !== 'adult');
           const adultChildren = directChildren.filter((c) => c.ageGroup === 'adult');
 
-          const isKidsExpanded =
-            expandedKidsUnderParentIds.has(headPerson.id) ||
-            (partner && expandedKidsUnderParentIds.has(partner.id));
-
           const isExpanded =
             expandedHouseholdIds.has(headPerson.id) ||
             (partner && expandedHouseholdIds.has(partner.id));
 
-          if (partner) {
-            renderedIds.add(partner.id);
-          }
-          minorKids.forEach((kid) => {
-            renderedIds.add(kid.id);
-          });
+          // Claim all nested descendants when collapsed so a spouse or child never leaks out as a separate top-level root
+          const claimSubtreeIds = (hId, pId, seen = new Set()) => {
+            seen.add(hId);
+            if (pId) seen.add(pId);
+            getDirectChildrenOfCouple(hId, pId).forEach((child) => {
+              if (seen.has(child.id)) return;
+              renderedIds.add(child.id);
+              const cPartner =
+                child.spouseId && filteredById.has(child.spouseId) && !seen.has(child.spouseId)
+                  ? filteredById.get(child.spouseId)
+                  : null;
+              if (cPartner) {
+                renderedIds.add(cPartner.id);
+              }
+              claimSubtreeIds(child.id, cPartner ? cPartner.id : null, seen);
+            });
+          };
 
           const groupParts = [];
-          if (partner) groupParts.push('Spouse');
+          if (partner) groupParts.push(`Spouse: ${partner.firstName}`);
           if (adultChildren.length > 0) groupParts.push(`${adultChildren.length} Adult ${adultChildren.length === 1 ? 'Child' : 'Children'}`);
           if (minorKids.length > 0) groupParts.push(`${minorKids.length} ${minorKids.length === 1 ? 'Kid/Teen' : 'Kids/Teens'}`);
-          const familyGroupLabel = groupParts.length > 0 ? groupParts.join(' + ') : '';
+          const familyGroupLabel = groupParts.length > 0 ? groupParts.join(' • ') : '';
 
           html += renderRow(headPerson, {
             depth,
@@ -3058,6 +3096,7 @@
             });
 
             minorKids.forEach((kid) => {
+              renderedIds.add(kid.id);
               html += renderRow(kid, {
                 depth: childIndentDepth,
                 isSpouseRow: false,
@@ -3065,15 +3104,19 @@
                 collapseKey: headPerson.id
               });
             });
+          } else {
+            claimSubtreeIds(headPerson.id, partner ? partner.id : null);
           }
         };
 
+        const hasVisibleParent = (p) => Boolean(p && p.parentId && filteredById.has(p.parentId));
+
         const roots = filteredPeople.filter((p) => {
-          if (p.ageGroup !== 'adult' && p.parentId) return false;
-          if (p.parentId && filteredById.has(p.parentId)) return false;
+          if (hasVisibleParent(p)) return false;
           if (p.spouseId && filteredById.has(p.spouseId)) {
             const sp = filteredById.get(p.spouseId);
-            if (sp && sp.parentId && filteredById.has(sp.parentId)) return false;
+            // If this person's spouse has a parent in the tree, this person belongs under their spouse's parent branch, not as a top-level root
+            if (hasVisibleParent(sp)) return false;
           }
           return true;
         });
@@ -3083,7 +3126,7 @@
         });
 
         filteredPeople.forEach((p) => {
-          if (!renderedIds.has(p.id) && (!p.parentId || !filteredById.has(p.parentId))) {
+          if (!renderedIds.has(p.id)) {
             renderFamilyUnit(p, 0);
           }
         });
@@ -3693,7 +3736,10 @@
           const spouseMatch = appState.people.find(
             (p) => p.ageGroup === 'adult' && p.id !== person.id && formatPersonFullName(p).trim().toLowerCase() === rec.spouseName.trim().toLowerCase()
           );
-          if (spouseMatch) setSpouseLink(person.id, spouseMatch.id);
+          if (spouseMatch) {
+            setSpouseLink(person.id, spouseMatch.id);
+            expandAncestorsForPerson(spouseMatch.id);
+          }
         }
 
         if (rec.parentName && rec.parentName.toLowerCase() !== 'none') {
@@ -3702,7 +3748,7 @@
           );
           if (parentMatch && !wouldCreateParentCycle(person.id, parentMatch.id)) {
             person.parentId = parentMatch.id;
-            expandedHouseholdIds.add(parentMatch.id);
+            expandAncestorsForPerson(parentMatch.id);
           }
         }
 
